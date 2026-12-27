@@ -1,4 +1,3 @@
-import {useEffect} from 'react';
 
 function Crawl({ text, onFinished }) {
     const lines = text.split(/(?<=[.!?])\s+/);
