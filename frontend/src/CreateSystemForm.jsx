@@ -9,17 +9,7 @@ const fields = {
   color: 'Color',
 };
 
-export default function CreateSystemForm({
-  draft,
-  selected,
-  select,
-  edit,
-  run,
-  save,
-  saving,
-  saveLocal,
-  chaos,
-}) {
+export default function CreateSystemForm({ draft, selected, select, edit, run, saveLocal, chaos }) {
   const { name, bodies } = draft;
   const body = bodies[selected];
   function update(key, value) {
@@ -96,9 +86,6 @@ export default function CreateSystemForm({
         </button>
       </div>
       <button onClick={saveLocal}>Save to local gallery</button>
-      <button disabled={saving} onClick={save}>
-        {saving ? 'Saving…' : 'Save to public gallery'}
-      </button>
       <button id="chaos" onClick={chaos}>
         Chaos Map ↗
       </button>
