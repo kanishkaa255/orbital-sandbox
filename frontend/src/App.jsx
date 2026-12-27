@@ -61,8 +61,6 @@ export default function App() {
   const [feedback, setFeedback] = useState('');
   const [map, setMap] = useState(null);
   const [local, setLocal] = useState(readLocal);
-  const [version, setVersion] = useState(0);
-  const [saving, setSaving] = useState(false);
   const [narration, narrate] = useState('');
   const [show, setShow] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
@@ -170,30 +168,6 @@ export default function App() {
       setFeedback('Saved for this session only.');
     }
   }
-  async function publish({ name, bodies }) {
-    setSaving(true);
-    try {
-      const check = await request('/simulations/check-duplicate', { bodies });
-      const { duplicate } = await check.json();
-      if (
-        duplicate &&
-        !window.confirm(
-          `Already saved as "${duplicate.name}" (#${duplicate.id}). Save anyway? Cancel to load it.`,
-        )
-      ) {
-        const sim = await (await request('/simulations/' + duplicate.id)).json();
-        load({ name: sim.name, bodies: sim.initial_config?.bodies || sim.config.bodies });
-        return;
-      }
-      await request('/simulations', { name, config: { bodies } });
-      setVersion((v) => v + 1);
-      setFeedback('Saved to public gallery.');
-    } catch {
-      setFeedback('Public save failed. Check the gallery before retrying.');
-    } finally {
-      setSaving(false);
-    }
-  }
   function chaos() {
     checked((system) => {
       playback.current.pause();
@@ -209,9 +183,8 @@ export default function App() {
         <div className="panel-section">
           <div className="panel-label">Bodies</div>
           <CreateSystemForm
-            {...{ draft, selected, select, edit, run, saving, chaos }}
+            {...{ draft, selected, select, edit, run, chaos }}
             saveLocal={() => checked(saveLocal)}
-            save={() => checked(publish)}
           />
           <p role="status">{feedback}</p>
           {analyzing && <p>Analyzing system…</p>}
@@ -227,7 +200,7 @@ export default function App() {
         </div>
         <div className="panel-section">
           <div className="panel-label">Saved systems</div>
-          <Gallery {...{ load, local, version }} />
+          <Gallery {...{ load, local }} />
         </div>
       </aside>
       <main className="canvas-area">
